@@ -1,3 +1,2 @@
-export function add(a: number, b: number) {
-	return a + b;
-}
+export * from "./mail";
+export * from "./nodemailer-mail";
