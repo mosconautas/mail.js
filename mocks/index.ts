@@ -1,1 +1,1 @@
-export * from "./mail-mock";
+export * from "./mail.mock";
