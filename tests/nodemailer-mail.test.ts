@@ -1,49 +1,53 @@
-import { InMemoryConfiguration } from "@mosconautas/config";
-import { JestMock, JestSpy } from "@mosconautas/test";
+import { config } from "@mosconautas/config";
+import { JestMock } from "@mosconautas/test";
 import { NodeMailerMail } from "../src";
 
 describe(NodeMailerMail.name, () => {
-	let config: InMemoryConfiguration;
-	let sut: NodeMailerMail;
+    let sut: NodeMailerMail;
 
-	beforeEach(() => {
-		config = new InMemoryConfiguration({
-			"mail.from": "any_from",
-			"mail.connection": "any_connection",
-		});
-		sut = new NodeMailerMail(config);
-	});
+    beforeEach(() => {
+        sut = new NodeMailerMail(
+            config({
+                from: "any_from",
+                connection: "any_connection",
+            })
+        );
+    });
 
-	it("Should throw if from is not provided and not configured", async () => {
-		await config.unset("mail.from");
+    it("Should throw if from is not provided and not configured", async () => {
+        const sut = new NodeMailerMail({
+            connection: "any_connection",
+        } as any);
 
-		await expect(sut.sendMail({ to: "any_to", subject: "any_subject", body: "any_body" })).rejects.toThrow();
-	});
+        await expect(sut.sendMail({ to: "any_to", subject: "any_subject", body: "any_body" })).rejects.toThrow();
+    });
 
-	it("Should throw if connection is not provided and not configured", async () => {
-		await config.unset("mail.connection");
+    it("Should throw if connection is not provided and not configured", async () => {
+        const sut = new NodeMailerMail({
+            from: "any_from",
+        } as any);
 
-		await expect(sut.sendMail({ to: "any_to", subject: "any_subject", body: "any_body" })).rejects.toThrow();
-	});
+        await expect(sut.sendMail({ to: "any_to", subject: "any_subject", body: "any_body" })).rejects.toThrow();
+    });
 
-	it("Should send email with correct params", async () => {
-		const sendMailSpy = JestMock.create();
-		const makeTransporter = JestSpy.on(sut, "makeTransporter");
+    it("Should send email with correct params", async () => {
+        const sendMailSpy = JestMock.create();
+        const makeTransporter = JestMock.on(sut, "makeTransporter");
 
-		sendMailSpy.mockValueOnce({ messageId: "any_message_id", rejected: [] });
-		makeTransporter.mockReturnValueOnce({ sendMail: sendMailSpy } as any);
+        sendMailSpy.mockValueOnce({ messageId: "any_message_id", rejected: [] });
+        makeTransporter.mockValueOnce({ sendMail: sendMailSpy });
 
-		await sut.sendMail({
-			to: "any_to",
-			subject: "any_subject",
-			body: "any_body",
-		});
+        await sut.sendMail({
+            to: "any_to",
+            subject: "any_subject",
+            body: "any_body",
+        });
 
-		sendMailSpy.assert({
-			from: "any_from",
-			to: "any_to",
-			subject: "any_subject",
-			html: "any_body",
-		});
-	});
+        sendMailSpy.assert({
+            from: "any_from",
+            to: "any_to",
+            subject: "any_subject",
+            html: "any_body",
+        });
+    });
 });
